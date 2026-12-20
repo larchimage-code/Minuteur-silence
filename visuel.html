@@ -69,14 +69,16 @@ h1{font-size:22px;margin:0 0 14px;font-weight:700}
 @keyframes glow{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.pop,.star,.glow{animation:none}.star{opacity:0}}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.top h1{margin:0}
-.switch{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-.switch svg{width:16px;height:16px}
+.nav{display:flex;gap:6px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;color:var(--mute);font-size:11px;font-weight:600;text-decoration:none}
+.nav .ic{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.nav svg{width:20px;height:20px}
 </style>
 </head>
 <body>
 
 <main id="setup">
-  <header class="top"><h1>Minuteur visuel</h1><a class="switch" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Minuteur silence</a></header>
+  <header class="top"><h1>Minuteur visuel</h1><nav class="nav" aria-label="Autres pages"><a href="./"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Silence</a><a href="crise.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffc94a"/></svg></span>SOS</a></nav></header>
   <div class="preview"><svg viewBox="0 0 200 200" id="pv" aria-hidden="true"></svg></div>
   <div id="durBig" aria-live="polite">5:00</div>
   <div class="adj">
@@ -133,6 +135,8 @@ const COLORS=['rainbow','#ff6b5b','#ffc94a','#4fd1a5','#7aa7ff','#b48cff'];
 const PRESETS=[60,120,180,300,600,900,1200,1800,2700,3600];
 const S={dur:300,color:'rainbow',showNum:false,sound:true,vib:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mv')||'{}'))}catch(e){}
+const qd=+new URLSearchParams(location.search).get('d');
+if(qd>=15&&qd<=3600)S.dur=Math.round(qd);
 const save=()=>{try{localStorage.setItem('mv',JSON.stringify(S))}catch(e){}};
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
