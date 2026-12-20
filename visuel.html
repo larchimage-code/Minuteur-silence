@@ -68,12 +68,15 @@ h1{font-size:22px;margin:0 0 14px;font-weight:700}
 .glow{animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.pop,.star,.glow{animation:none}.star{opacity:0}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.top h1{margin:0}
+.switch{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.switch svg{width:16px;height:16px}
 </style>
 </head>
 <body>
 
 <main id="setup">
-  <h1>Minuteur visuel</h1>
+  <header class="top"><h1>Minuteur visuel</h1><a class="switch" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Minuteur silence</a></header>
   <div class="preview"><svg viewBox="0 0 200 200" id="pv" aria-hidden="true"></svg></div>
   <div id="durBig" aria-live="polite">5:00</div>
   <div class="adj">
@@ -95,7 +98,6 @@ h1{font-size:22px;margin:0 0 14px;font-weight:700}
   <button id="go">Démarrer</button>
 
   <p class="note">Le disque de couleur fond doucement : quand il a disparu, c'est fini. Une seule sonnerie douce à la fin. Pour éviter qu'un petit doigt arrête tout, les boutons pause et stop se déclenchent en restant appuyé. Sur iPhone, le mode silencieux coupe le son de la page : la vibration et l'animation restent.</p>
-  <p class="note"><a href="./">← Minuteur silence</a></p>
 </main>
 
 <section id="run" hidden aria-label="Minuteur en cours">
