@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1a2b">
+<title>Minuteur visuel</title>
+<style>
+/* VOICE doux, lisible sans savoir lire  IDEA un disque de couleur qui fond jusqu'à disparaître
+   PICTURE grand cadran plein écran, petit visage au centre, étoiles à la fin
+   COLOUR nuit bleue du minuteur silence, disque vif au choix  TYPE system-ui
+   LAYOUT écran parent (réglages) puis écran enfant (cadran seul) */
+:root{--bg:#0e1a2b;--card:#16263d;--line:#22375a;--ink:#eef3fa;--mute:#93a4bd;--ok:#4fd1a5;--acc:#7aa7ff;--disc:#ff6b5b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button{font:600 18px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;border:0;cursor:pointer;color:var(--ink)}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+a{color:var(--acc)}
+
+/* ---------- Réglages (parent) ---------- */
+#setup{max-width:460px;margin:0 auto;padding:20px 18px 40px}
+h1{font-size:22px;margin:0 0 14px;font-weight:700}
+.preview{width:min(52vw,210px);margin:0 auto 6px}
+#durBig{text-align:center;font-size:44px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}
+.adj{display:flex;gap:10px;margin:12px 0 4px}
+.adj button{flex:1;min-height:52px;border-radius:14px;background:var(--card);font-size:22px}
+.lbl{color:var(--mute);font-size:14px;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid button{min-height:50px;border-radius:12px;background:var(--card);font-size:16px}
+.grid button[aria-pressed=true]{background:var(--acc);color:#0b1526}
+.swatches{display:flex;gap:12px}
+.swatches button{width:46px;height:46px;border-radius:50%;border:3px solid transparent}
+.swatches button[aria-pressed=true]{border-color:#fff}
+.opt{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-bottom:1px solid var(--line)}
+.opt input{width:24px;height:24px;accent-color:var(--acc)}
+#go{width:100%;min-height:58px;border-radius:14px;background:var(--acc);color:#0b1526;margin-top:22px;font-size:20px}
+.note{color:var(--mute);font-size:13px;margin-top:18px}
+
+/* ---------- Écran enfant ---------- */
+#run{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+#run[hidden]{display:none}
+.dial{width:min(88vw,70vh,560px);aspect-ratio:1;position:relative}
+.dial svg{width:100%;height:100%;display:block}
+#clock{margin-top:14px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mute);min-height:45px}
+#run.paused .dial{opacity:.45}
+#pausedTag{position:absolute;top:calc(20px + env(safe-area-inset-top));left:0;right:0;text-align:center;font-size:20px;color:var(--mute)}
+.ctl{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));right:18px;display:flex;gap:10px}
+.ctl button{position:relative;width:62px;height:62px;border-radius:50%;background:var(--card);overflow:hidden}
+.ctl button svg{width:26px;height:26px;position:relative;z-index:1}
+.ctl .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:var(--line)}
+.ctl button.hold .fill{height:100%;transition:height .7s linear}
+#hint{position:absolute;bottom:calc(30px + env(safe-area-inset-bottom));left:18px;color:var(--mute);font-size:13px;max-width:45%}
+
+/* Fin */
+#done{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);text-align:center;padding:20px}
+#done[hidden]{display:none}
+.trophy{width:min(60vw,50vh,340px);aspect-ratio:1;position:relative}
+.trophy svg{width:100%;height:100%;overflow:visible}
+#done h2{font-size:clamp(36px,9vw,64px);margin:10px 0 24px}
+.doneBtns{display:flex;gap:10px;width:100%;max-width:420px}
+.doneBtns button{flex:1;min-height:56px;border-radius:14px;background:var(--card)}
+.doneBtns button.main{background:var(--acc);color:#0b1526}
+.pop{transform-origin:center;animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.star{transform-box:fill-box;transform-origin:center;animation:fly 1.4s ease-out both}
+@keyframes fly{0%{transform:translate(0,0) scale(.2);opacity:0}25%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(160deg);opacity:0}}
+.glow{animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pop,.star,.glow{animation:none}.star{opacity:0}}
+</style>
+</head>
+<body>
+
+<main id="setup">
+  <h1>Minuteur visuel</h1>
+  <div class="preview"><svg viewBox="0 0 200 200" id="pv" aria-hidden="true"></svg></div>
+  <div id="durBig" aria-live="polite">5:00</div>
+  <div class="adj">
+    <button id="minus" aria-label="Moins de temps">−</button>
+    <button id="plus" aria-label="Plus de temps">+</button>
+  </div>
+
+  <div class="lbl">Durée rapide</div>
+  <div class="grid" id="presets"></div>
+
+  <div class="lbl">Couleur du disque</div>
+  <div class="swatches" id="colors"></div>
+
+  <div class="lbl">Options</div>
+  <label class="opt">Afficher les chiffres à l'enfant <input type="checkbox" id="showNum"></label>
+  <label class="opt">Son à la fin <input type="checkbox" id="sound"></label>
+  <label class="opt">Vibration à la fin <input type="checkbox" id="vib"></label>
+
+  <button id="go">Démarrer</button>
+
+  <p class="note">Le disque de couleur fond doucement : quand il a disparu, c'est fini. Une seule sonnerie douce à la fin. Pour éviter qu'un petit doigt arrête tout, les boutons pause et stop se déclenchent en restant appuyé. Sur iPhone, le mode silencieux coupe le son de la page : la vibration et l'animation restent.</p>
+  <p class="note"><a href="./">← Minuteur silence</a></p>
+</main>
+
+<section id="run" hidden aria-label="Minuteur en cours">
+  <div id="pausedTag" hidden>En pause</div>
+  <div class="dial"><svg viewBox="0 0 200 200" id="dv" role="img" aria-label="Temps restant"></svg></div>
+  <div id="clock"></div>
+  <div id="hint">Rester appuyé pour pause ou stop</div>
+  <div class="ctl">
+    <button id="pauseBtn" aria-label="Pause (rester appuyé)"><span class="fill"></span>
+      <svg viewBox="0 0 24 24" id="pauseIco"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
+    </button>
+    <button id="stopBtn" aria-label="Arrêter (rester appuyé)"><span class="fill"></span>
+      <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>
+    </button>
+  </div>
+</section>
+
+<section id="done" hidden aria-live="assertive">
+  <div class="trophy"><svg viewBox="-100 -100 200 200" id="tv" aria-hidden="true"></svg></div>
+  <h2>C'est fini !</h2>
+  <div class="doneBtns">
+    <button id="again" class="main">Recommencer</button>
+    <button id="back">Réglages</button>
+  </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg';
+const COLORS=['#ff6b5b','#ffc94a','#4fd1a5','#7aa7ff','#b48cff'];
+const PRESETS=[60,120,180,300,600,900,1200,1800];
+const S={dur:300,color:COLORS[0],showNum:false,sound:true,vib:true};
+try{Object.assign(S,JSON.parse(localStorage.getItem('mv')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('mv',JSON.stringify(S))}catch(e){}};
+
+const fmt=s=>{s=Math.max(0,Math.ceil(s));const m=Math.floor(s/60);return m+':'+String(s%60).padStart(2,'0')};
+
+/* ---------- Cadran ---------- */
+function buildDial(svg){
+  svg.innerHTML='';
+  const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);svg.appendChild(n);return n};
+  el('circle',{cx:100,cy:100,r:96,fill:'#16263d'});
+  el('circle',{cx:100,cy:100,r:84,fill:'#0e1a2b'});
+  const sec=el('path',{fill:S.color});
+  for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,big=i%3===0,r1=big?86:89,r2=94;
+    el('line',{x1:100+r1*Math.sin(a),y1:100-r1*Math.cos(a),x2:100+r2*Math.sin(a),y2:100-r2*Math.cos(a),
+      stroke:big?'#eef3fa':'#93a4bd','stroke-width':big?3:2,'stroke-linecap':'round'});
+  }
+  // petit visage au centre
+  el('circle',{cx:100,cy:100,r:19,fill:'#eef3fa'});
+  el('circle',{cx:93.5,cy:97,r:2.4,fill:'#0e1a2b'});
+  el('circle',{cx:106.5,cy:97,r:2.4,fill:'#0e1a2b'});
+  el('path',{d:'M92.5 104 Q100 110.5 107.5 104',stroke:'#0e1a2b','stroke-width':2.4,fill:'none','stroke-linecap':'round'});
+  return sec;
+}
+function sectorPath(frac){
+  const r=84;
+  if(frac<=0.0005)return '';
+  if(frac>=0.9995)return `M100 ${100-r}A${r} ${r} 0 1 1 99.99 ${100-r}Z`;
+  const a=frac*2*Math.PI,x=100+r*Math.sin(a),y=100-r*Math.cos(a);
+  return `M100 100L100 ${100-r}A${r} ${r} 0 ${a>Math.PI?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`;
+}
+let pvSec=buildDial($('pv')),dvSec;
+
+/* ---------- Réglages ---------- */
+PRESETS.forEach(s=>{
+  const b=document.createElement('button');
+  b.textContent=s<60?s+' s':(s/60)+' min';b.dataset.s=s;
+  b.addEventListener('click',()=>{S.dur=s;sync()});
+  $('presets').appendChild(b);
+});
+COLORS.forEach(c=>{
+  const b=document.createElement('button');
+  b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label','Couleur '+c);
+  b.addEventListener('click',()=>{S.color=c;sync()});
+  $('colors').appendChild(b);
+});
+const step=()=>S.dur<120?15:S.dur<600?30:60;
+$('minus').addEventListener('click',()=>{S.dur=Math.max(15,S.dur-step());sync()});
+$('plus').addEventListener('click',()=>{S.dur=Math.min(3600,S.dur+step());sync()});
+['showNum','sound','vib'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.checked;save()}));
+
+function sync(){
+  $('durBig').textContent=fmt(S.dur);
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.dur));
+  document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.color));
+  pvSec.setAttribute('fill',S.color);pvSec.setAttribute('d',sectorPath(1));
+  $('showNum').checked=S.showNum;$('sound').checked=S.sound;$('vib').checked=S.vib;
+  save();
+}
+
+/* ---------- Son ---------- */
+let ctx;
+function unlockAudio(){
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==='suspended')ctx.resume();
+    // son muet pour débloquer l'audio sur iOS
+    const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=0;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.01);
+  }catch(e){}
+}
+function chime(){
+  if(!S.sound||!ctx)return;
+  try{
+    if(ctx.state==='suspended')ctx.resume();
+    const t0=ctx.currentTime+.05;
+    [1046.5,1318.5,1568,2093].forEach((f,i)=>{
+      const t=t0+i*.2;
+      [[1,.22],[2,.05]].forEach(([h,v])=>{
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.value=f*h;
+        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);
+        g.gain.exponentialRampToValueAtTime(.0005,t+1.6);
+        o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+1.7);
+      });
+    });
+  }catch(e){}
+}
+
+/* ---------- Écran allumé ---------- */
+let wake=null;
+async function keepAwake(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function letSleep(){try{wake&&wake.release()}catch(e){}wake=null}
+
+/* ---------- Déroulé ---------- */
+let total=0,endAt=0,left=0,paused=false,running=false,raf=0,rang=false;
+function show(id){['setup','run','done'].forEach(k=>$(k).hidden=k!==id)}
+function start(){
+  unlockAudio();
+  total=S.dur;left=total;endAt=Date.now()+total*1000;paused=false;running=true;rang=false;
+  dvSec=buildDial($('dv'));
+  $('run').classList.remove('paused');$('pausedTag').hidden=true;setPauseIcon();
+  $('clock').style.visibility=S.showNum?'visible':'hidden';
+  show('run');keepAwake();
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+  cancelAnimationFrame(raf);loop();
+}
+function loop(){
+  if(!running)return;
+  if(!paused)left=Math.max(0,(endAt-Date.now())/1000);
+  dvSec.setAttribute('d',sectorPath(left/total));
+  $('clock').textContent=fmt(left);
+  $('dv').setAttribute('aria-label','Temps restant '+fmt(left));
+  if(left<=0){finish();return}
+  raf=requestAnimationFrame(loop);
+}
+function finish(){
+  running=false;cancelAnimationFrame(raf);
+  if(rang)return;rang=true;
+  chime();
+  if(S.vib&&navigator.vibrate)navigator.vibrate([250,120,250]);
+  drawTrophy();show('done');
+  // l'écran reste allumé une minute pour que l'enfant voie la fin
+  setTimeout(()=>{if(!running)letSleep()},60000);
+}
+function togglePause(){
+  if(!running)return;
+  if(paused){endAt=Date.now()+left*1000;paused=false}else{left=Math.max(0,(endAt-Date.now())/1000);paused=true}
+  $('run').classList.toggle('paused',paused);$('pausedTag').hidden=!paused;setPauseIcon();
+}
+function setPauseIcon(){
+  $('pauseIco').innerHTML=paused
+    ?'<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>'
+    :'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>';
+  $('pauseBtn').setAttribute('aria-label',paused?'Reprendre (rester appuyé)':'Pause (rester appuyé)');
+}
+function stopRun(){
+  running=false;cancelAnimationFrame(raf);letSleep();
+  try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}
+  show('setup');
+}
+
+/* appui long pour les boutons de l'écran enfant */
+function holdButton(btn,action){
+  let t=0;
+  const down=e=>{e.preventDefault();btn.classList.add('hold');t=setTimeout(()=>{btn.classList.remove('hold');action();navigator.vibrate&&navigator.vibrate(30)},700)};
+  const up=()=>{clearTimeout(t);btn.classList.remove('hold')};
+  btn.addEventListener('pointerdown',down);
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,up));
+  btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}});
+}
+holdButton($('pauseBtn'),togglePause);
+holdButton($('stopBtn'),stopRun);
+
+/* ---------- Écran de fin ---------- */
+function drawTrophy(){
+  const svg=$('tv');svg.innerHTML='';
+  const el=(t,a,p=svg)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n};
+  const star=(r)=>{let d='';for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;d+=(i?'L':'M')+(rr*Math.cos(a)).toFixed(1)+' '+(rr*Math.sin(a)).toFixed(1)}return d+'Z'};
+  const palette=['#ffc94a','#ff6b5b','#4fd1a5','#7aa7ff','#b48cff'];
+  for(let i=0;i<14;i++){
+    const a=i*2*Math.PI/14+.2,dist=78+(i%3)*12;
+    const p=el('path',{d:star(7+(i%3)*2),fill:palette[i%5],class:'star'});
+    p.style.setProperty('--dx',(Math.cos(a)*dist).toFixed(0)+'px');
+    p.style.setProperty('--dy',(Math.sin(a)*dist).toFixed(0)+'px');
+    p.style.animationDelay=(i%4)*.08+'s';
+  }
+  const g=el('g',{class:'pop'});
+  el('circle',{r:66,fill:'#4fd1a5',opacity:.25,class:'glow'},g);
+  el('path',{d:star(60),fill:'#ffc94a',stroke:'#fff3c8','stroke-width':4,'stroke-linejoin':'round'},g);
+  el('circle',{cx:-11,cy:-4,r:4,fill:'#0e1a2b'},g);
+  el('circle',{cx:11,cy:-4,r:4,fill:'#0e1a2b'},g);
+  el('path',{d:'M-13 8 Q0 21 13 8',stroke:'#0e1a2b','stroke-width':4,fill:'none','stroke-linecap':'round'},g);
+}
+$('again').addEventListener('click',start);
+$('back').addEventListener('click',()=>{letSleep();try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}show('setup')});
+$('go').addEventListener('click',start);
+
+/* au retour sur la page (écran rallumé, onglet revenu) */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&running){keepAwake();cancelAnimationFrame(raf);loop()}
+});
+
+sync();
+}
+</script>
+</body>
+</html>
