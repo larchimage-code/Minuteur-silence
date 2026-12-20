@@ -35,13 +35,15 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .note{color:var(--mute);font-size:13px;margin-top:18px}
 #err{color:var(--bad);font-size:15px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.top h1{margin:0}
-.switch{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:20px;background:var(--card);color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
-.switch svg{width:16px;height:16px}
+.nav{display:flex;gap:6px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;color:var(--mute);font-size:11px;font-weight:600;text-decoration:none}
+.nav .ic{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.nav svg{width:20px;height:20px}
 </style>
 </head>
 <body>
 <main>
-<header class="top"><h1>Minuteur silence</h1><a class="switch" href="visuel.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Minuteur visuel</a></header>
+<header class="top"><h1>Minuteur silence</h1><nav class="nav" aria-label="Autres pages"><a href="visuel.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M3 18a9 9 0 0 1 18 0" stroke="#ff5a5a"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0" stroke="#ffd23f"/><path d="M10 18a2 2 0 0 1 4 0" stroke="#3fb8f0"/></svg></span>Visuel</a><a href="crise.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffc94a"/></svg></span>SOS</a></nav></header>
 <div class="ring" id="ring">
   <svg viewBox="0 0 200 200"><circle id="trk" cx="100" cy="100" r="88"/><circle id="prg" cx="100" cy="100" r="88"/></svg>
   <div class="mid"><div id="time">2:00</div><div id="state">Appuie sur Démarrer</div></div>

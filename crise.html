@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1a2b">
+<title>Ça déraille</title>
+<style>
+/* VOICE calme, direct, une action à la fois  IDEA un aide-mémoire qu'on lit d'un œil pendant la crise
+   PICTURE trois gros boutons, puis une étape par écran en grand  COLOUR nuit bleue des minuteurs,
+   une couleur par situation  TYPE system-ui  LAYOUT une colonne, pouce en bas */
+:root{--bg:#0e1a2b;--card:#16263d;--line:#22375a;--ink:#eef3fa;--mute:#93a4bd;--acc:#7aa7ff;--ok:#4fd1a5;--hot:#ff6b5b;--me:#b48cff;--sun:#ffc94a;--c:var(--acc)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 18px calc(40px + env(safe-area-inset-bottom))}
+button{font:600 18px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;border:0;cursor:pointer;color:var(--ink);border-radius:14px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+a{color:var(--acc)}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}
+.top h1{font-size:22px;margin:0;font-weight:700}
+.nav{display:flex;gap:6px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:2px;width:54px;color:var(--mute);font-size:11px;font-weight:600;text-decoration:none}
+.nav .ic{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:var(--ink)}
+.nav svg{width:20px;height:20px}
+
+/* Accueil */
+.big{display:flex;align-items:center;gap:16px;width:100%;min-height:96px;padding:16px 18px;margin:0 0 12px;text-align:left;background:var(--card);border-left:8px solid var(--c)}
+.big b{display:block;font-size:22px}
+.big small{display:block;color:var(--mute);font-weight:400;font-size:15px}
+.big svg{width:40px;height:40px;flex:none;color:var(--c)}
+.row2{display:flex;gap:10px;margin-top:6px}
+.row2 button{flex:1;min-height:56px;background:var(--card);font-size:16px}
+.lead{color:var(--mute);margin:0 0 16px;font-size:15px}
+
+/* Étapes */
+.head{display:flex;align-items:center;gap:10px;margin:0 0 14px}
+.back{width:48px;height:48px;background:var(--card);flex:none;display:grid;place-items:center}
+.back svg{width:22px;height:22px}
+.head h2{margin:0;font-size:20px;color:var(--c)}
+.dots{display:flex;gap:6px;margin:0 0 14px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.on{background:var(--c)}
+.card{background:var(--card);border-radius:18px;padding:22px 20px;min-height:46vh;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:var(--c)}
+.num{color:var(--c);font-weight:700;font-size:15px;letter-spacing:.04em}
+.card h3{font-size:30px;line-height:1.15;margin:6px 0 12px}
+.card p{font-size:19px;margin:0 0 10px}
+.card .say{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:20px;font-weight:600}
+.card .sub{color:var(--mute);font-size:16px}
+.tool{margin-top:auto;padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.tool button,.tool a.btn{min-height:56px;background:var(--line);width:100%;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:600;border-radius:14px}
+.dur{display:flex;align-items:center;gap:8px}
+.dur button{width:56px;flex:none;font-size:22px}
+.dur span{flex:1;text-align:center;color:var(--mute);font-size:15px}
+.nextRow{display:flex;gap:10px;margin-top:14px}
+.nextRow button{flex:1;min-height:64px;font-size:20px}
+#prev{flex:0 0 96px;background:var(--card)}
+#next{background:var(--c);color:#0b1526}
+
+/* Décompte 5 s */
+#count{font-size:72px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1;color:var(--c)}
+
+/* Respiration */
+#breath{position:fixed;inset:0;background:#09101c;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;padding:20px}
+.bubble{width:min(70vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#9cc0ff,#5b6cff);transform:scale(.55);box-shadow:0 0 60px #5b6cff66}
+.bubble.in{transform:scale(1);transition:transform 4s ease-in-out}
+.bubble.out{transform:scale(.55);transition:transform 6s ease-in-out}
+#bWord{font-size:34px;font-weight:700;margin:30px 0 6px}
+#bLeft{color:var(--mute);margin-bottom:26px}
+#breath button{min-height:56px;padding:0 28px;background:var(--card)}
+
+/* Listes */
+.list{list-style:none;padding:0;margin:0}
+.list li{background:var(--card);border-radius:14px;padding:14px 16px;margin:0 0 10px;border-left:6px solid var(--c)}
+.list b{display:block;font-size:18px}
+.list span{color:var(--mute);font-size:15px}
+
+/* Journal */
+.lbl{color:var(--mute);font-size:14px;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:0 14px;background:var(--card);font-size:15px;border-radius:22px}
+.chips button[aria-pressed=true]{background:var(--c);color:#0b1526}
+textarea{width:100%;min-height:70px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px system-ui;padding:10px 12px}
+.save{width:100%;min-height:56px;background:var(--c);color:#0b1526;margin-top:14px}
+.save:disabled{opacity:.4}
+#saved{color:var(--ok);text-align:center;min-height:24px;margin:6px 0 0;font-size:15px}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 28px;align-items:center;gap:8px;font-size:14px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--c)}
+.bar em{font-style:normal;color:var(--mute);text-align:right}
+.entry{display:flex;justify-content:space-between;gap:10px;background:var(--card);border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:15px}
+.entry small{color:var(--mute);display:block}
+.entry button{background:none;color:var(--mute);font-size:22px;padding:0 6px;flex:none}
+.small{color:var(--mute);font-size:13px}
+.ghost{width:100%;min-height:48px;background:var(--card);font-size:15px;margin-top:6px}
+
+details{margin-top:22px;background:var(--card);border-radius:14px;padding:4px 16px}
+summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:var(--mute)}
+details ul{padding-left:18px;margin:4px 0 14px;font-size:14px;color:var(--mute)}
+details li{margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.bubble.in,.bubble.out{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <h1>Ça déraille</h1>
+  <nav class="nav" aria-label="Autres pages">
+    <a href="./"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 9l4 6M21 9l-4 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>Silence</a>
+    <a href="visuel.html"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M3 18a9 9 0 0 1 18 0" stroke="#ff5a5a"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0" stroke="#ffd23f"/><path d="M10 18a2 2 0 0 1 4 0" stroke="#3fb8f0"/></svg></span>Visuel</a>
+  </nav>
+</header>
+
+<!-- Accueil -->
+<section id="v-home">
+  <p class="lead">Qu'est-ce qui se passe ?</p>
+  <button class="big" style="--c:var(--acc)" data-go="refus">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>
+    <span><b>Il refuse</b><small>Il n'obéit pas, ne lâche pas, fait la sourde oreille</small></span>
+  </button>
+  <button class="big" style="--c:var(--hot)" data-go="crise">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
+    <span><b>Il explose</b><small>Grosse colère, il crie, il tape, il jette</small></span>
+  </button>
+  <button class="big" style="--c:var(--me)" data-go="moi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 15.5c1-1.2 2.4-1.8 4-1.8s3 .6 4 1.8M9 9.5h.01M15 9.5h.01"/></svg>
+    <span><b>Je vais craquer</b><small>Je sens que je vais crier ou m'énerver</small></span>
+  </button>
+  <div class="row2">
+    <button data-go="apres" style="--c:var(--ok)">Après la tempête</button>
+    <button data-go="journal">Journal</button>
+  </div>
+  <div class="row2"><button id="breathHome">Respirer 30 s</button></div>
+
+  <details>
+    <summary>Sur quoi s'appuie cette page</summary>
+    <ul>
+      <li>Russell Barkley, conférence « ADHD: Essential Ideas for Parents » (2013) et livre <i>12 Principles for Raising a Child with ADHD</i> (2021) : agir plutôt que parler, toucher et regarder avant la consigne, conséquences immédiates, pardonner.</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/38441815/">Méta-analyse 2024</a> : la thérapie d'interaction parent-enfant (PCIT, 2 à 7 ans) améliore les symptômes de TDAH, le comportement et le stress des parents. Les étapes « Il refuse » en reprennent la structure.</li>
+      <li><a href="https://ora.ox.ac.uk/objects/uuid:4e1f9429-c746-4ccd-bde9-eca059b4dade">Leijten et al.</a> : parmi 26 techniques, les félicitations et les conséquences logiques sont les plus liées à l'efficacité des programmes.</li>
+      <li><a href="https://sydney.edu.au/news-opinion/news/2019/03/25/is-time-out-damaging-your-child-.html">Dadds et al., 2019</a> : le temps calme, bien appliqué, n'abîme pas la santé mentale de l'enfant (2 à 8 ans).</li>
+      <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3875601">Wang et Kenny, 2014</a> : crier et humilier aggravent les problèmes de comportement (étude chez des adolescents).</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/36858768/">Greene, Ollendick et al.</a> : résoudre le problème avec l'enfant, à froid, est une alternative validée.</li>
+    </ul>
+    <p class="small">Un aide-mémoire, pas un avis médical : la durée du coin calme et la conduite à tenir sont à ajuster avec le professionnel qui suit votre enfant.</p>
+  </details>
+</section>
+
+<!-- Pas à pas -->
+<section id="v-steps" hidden>
+  <div class="head">
+    <button class="back" data-go="home" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2 id="sTitle"></h2>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div class="card" id="card"></div>
+  <div class="nextRow">
+    <button id="prev">Avant</button>
+    <button id="next">Suivant</button>
+  </div>
+</section>
+
+<!-- Après la tempête -->
+<section id="v-apres" hidden style="--c:var(--ok)">
+  <div class="head">
+    <button class="back" data-go="home" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Après la tempête</h2>
+  </div>
+  <ul class="list">
+    <li><b>Réparer</b><span>Si je me suis emporté : « Je me suis énervé, je suis désolé. » S'excuser lui apprend à le faire.</span></li>
+    <li><b>Féliciter vite</b><span>Dès le prochain bon comportement, je le remarque et je le dis, précisément.</span></li>
+    <li><b>Comprendre, plus tard, au calme</b><span>Quand tout le monde est reposé : « Tout à l'heure, c'était dur. Qu'est-ce qui s'est passé pour toi ? » On cherche une solution ensemble pour la prochaine fois.</span></li>
+    <li><b>Prévenir la prochaine fois</b><span>Avant ce moment-là : on s'arrête, je rappelle 2 ou 3 règles, j'annonce la récompense et la conséquence.</span></li>
+    <li><b>Pardonner, ce soir</b><span>À lui, à moi, aux autres. J'écris ce qui a été dur sur une feuille, puis je la brûle.</span></li>
+  </ul>
+  <button class="save" data-go="journal">Noter dans le journal</button>
+</section>
+
+<!-- Journal -->
+<section id="v-journal" hidden>
+  <div class="head">
+    <button class="back" data-go="home" aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h2>Journal</h2>
+  </div>
+  <div class="lbl">Ce qui s'est passé</div>
+  <div class="chips" id="jSit"></div>
+  <div class="lbl">À quel moment</div>
+  <div class="chips" id="jTrig"></div>
+  <div class="lbl">Ce qu'on a fait a marché ?</div>
+  <div class="chips" id="jRes"></div>
+  <div class="lbl">Un mot (facultatif)</div>
+  <textarea id="jNote" placeholder="Ce qui a déclenché, ce qui a aidé…"></textarea>
+  <button class="save" id="jSave" disabled>Enregistrer</button>
+  <p id="saved" aria-live="polite"></p>
+
+  <div class="lbl">Les moments qui reviennent (30 derniers jours)</div>
+  <div class="bars" id="jBars"></div>
+  <div class="lbl">Dernières notes</div>
+  <div id="jList"></div>
+  <button class="ghost" id="jCopy">Copier tout le journal (pour le médecin)</button>
+  <p class="small">Le journal reste sur ce téléphone, dans ce navigateur. Chaque parent a le sien.</p>
+</section>
+
+</main>
+
+<div id="breath" hidden role="dialog" aria-label="Respiration guidée">
+  <div class="bubble" id="bubble"></div>
+  <div id="bWord">Inspire…</div>
+  <div id="bLeft"></div>
+  <button id="bStop">J'ai fini</button>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const st={calm:180};
+try{Object.assign(st,JSON.parse(localStorage.getItem('crise')||'{}'))}catch(e){}
+const saveSt=()=>{try{localStorage.setItem('crise',JSON.stringify(st))}catch(e){}};
+const fmtMin=s=>s%60?Math.floor(s/60)+' min '+(s%60)+' s':(s/60)+' min';
+
+/* ---------- Contenu ---------- */
+const FLOWS={
+ refus:{title:'Il refuse',c:'var(--acc)',steps:[
+  {h:'Je m\'approche',p:['Je vais vers lui. Je pose une main sur son épaule et je le regarde dans les yeux.'],sub:'Pas de consigne lancée depuis l\'autre pièce.'},
+  {h:'Une seule consigne',say:'« Pose la tablette sur la table. »',p:['Courte, calme, une seule à la fois.'],sub:'Dire ce qu\'il doit faire, pas ce qu\'il ne doit pas faire.'},
+  {h:'J\'attends 5 secondes',p:['En silence. Je ne répète pas.'],tool:'count'},
+  {h:'Il obéit ? Je félicite',say:'« Merci d\'avoir posé la tablette tout de suite ! »',p:['Tout de suite, précisément, chaleureusement.'],sub:'Les félicitations sont le levier le plus efficace : ne les gardez pas pour plus tard.'},
+  {h:'Sinon : un seul avertissement',say:'« Si tu ne poses pas la tablette, alors coin calme. »',p:['Puis j\'attends encore 5 secondes.'],tool:'count'},
+  {h:'Sinon : coin calme',p:['Calmement, sans discours ni dispute, je l\'accompagne au coin calme et je lance le minuteur.'],sub:'À la fin du temps, on revient à la consigne de départ. S\'il obéit, je le félicite et on passe à autre chose.',tool:'calm'}
+ ]},
+ crise:{title:'Il explose',c:'var(--hot)',steps:[
+  {h:'Sécurité d\'abord',p:['J\'éloigne ce qui peut blesser ou casser. Si besoin, je l\'éloigne des autres enfants.']},
+  {h:'Je respire avant de parler',p:['Mon calme l\'aide à retrouver le sien. Trente secondes suffisent.'],tool:'breath'},
+  {h:'Peu de mots',say:'« Tu es très en colère. »',p:['Je nomme ce qu\'il ressent. Et c\'est tout.'],sub:'Pendant la crise, il ne peut pas raisonner : les explications viendront plus tard.'},
+  {h:'Pas de négociation',p:['Pas de marchandage, pas de récompense pour qu\'il arrête, pas de « dernière chance » répétée.'],sub:'Céder pendant la crise lui apprend que la crise marche.'},
+  {h:'J\'ignore le bruit, pas l\'enfant',p:['Je reste à côté, calme, sans réagir aux cris. Les cris s\'éteignent plus vite sans public.'],sub:'S\'il tape ou casse : coin calme, sans discours.',tool:'calm'},
+  {h:'Quand c\'est retombé',p:['Je le félicite de s\'être calmé. Un câlin s\'il en veut, et on reprend la journée.'],sub:'On parlera de ce qui s\'est passé plus tard, au calme.'}
+ ]},
+ moi:{title:'Je vais craquer',c:'var(--me)',steps:[
+  {h:'Ce n\'est pas contre moi',p:['C\'est le trouble, pas un caprice ni un échec de ma part.'],sub:'Son âge de maîtrise de soi a environ 30 % de retard sur son âge réel.'},
+  {h:'Je respire',p:['Trente secondes, avant de dire quoi que ce soit.'],tool:'breath'},
+  {h:'Je passe le relais',p:['Si l\'autre parent est là, je lui passe la main. Sinon, s\'il est en sécurité, je m\'éloigne une minute.']},
+  {h:'Je ne crie pas',p:['Crier aggrave les choses et abîme la relation.'],sub:'Si ça m\'échappe, ce n\'est pas grave : je répare après.'},
+  {h:'Je répare',say:'« Je me suis énervé, je suis désolé. »',p:['S\'excuser lui apprend à le faire. Puis je pardonne : à lui, et à moi.']}
+ ]}
+};
+
+/* ---------- Navigation ---------- */
+const VIEWS=['home','steps','apres','journal'];
+let flow=null,idx=0;
+function route(){
+  const h=location.hash.slice(1)||'home';
+  if(FLOWS[h]){flow=h;idx=0;showView('steps');renderStep()}
+  else showView(VIEWS.includes(h)?h:'home');
+  if(h==='journal')renderJournal();
+  window.scrollTo(0,0);
+}
+function showView(v){VIEWS.forEach(k=>$('v-'+k).hidden=k!==v)}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{
+  const g=b.dataset.go;
+  if(g==='home')pre.sit=null;
+  location.hash=g==='home'?'':g;
+}));
+window.addEventListener('hashchange',route);
+
+/* ---------- Pas à pas ---------- */
+let countT=0;
+function renderStep(){
+  const F=FLOWS[flow],s=F.steps[idx],n=F.steps.length;
+  $('v-steps').style.setProperty('--c',F.c);
+  $('sTitle').textContent=F.title;
+  $('dots').innerHTML=F.steps.map((_,i)=>`<i class="${i<=idx?'on':''}"></i>`).join('');
+  let h=`<div class="num">ÉTAPE ${idx+1} SUR ${n}</div><h3>${s.h}</h3>`;
+  if(s.say)h+=`<p class="say">${s.say}</p>`;
+  (s.p||[]).forEach(t=>h+=`<p>${t}</p>`);
+  if(s.sub)h+=`<p class="sub">${s.sub}</p>`;
+  h+='<div class="tool">';
+  if(s.tool==='count')h+=`<div id="count" aria-live="polite"></div><button id="cBtn">Compter 5 secondes</button>`;
+  if(s.tool==='breath')h+=`<button class="bBtn">Respirer 30 secondes</button>`;
+  if(s.tool==='calm')h+=`<div class="dur"><button id="cMinus" aria-label="Moins">−</button><span>Coin calme : <b id="cDur">${fmtMin(st.calm)}</b></span><button id="cPlus" aria-label="Plus">+</button></div>
+    <a class="btn" id="cGo" href="visuel.html?d=${st.calm}">Ouvrir le minuteur</a>`;
+  h+='</div>';
+  $('card').innerHTML=h;
+  $('prev').style.visibility=idx?'visible':'hidden';
+  $('next').textContent=idx<n-1?'Suivant':'Terminé';
+  clearInterval(countT);
+  const cb=$('cBtn');
+  if(cb)cb.addEventListener('click',()=>{
+    let k=5;$('count').textContent=k;cb.disabled=true;clearInterval(countT);
+    countT=setInterval(()=>{k--;if(k>0){$('count').textContent=k}else{clearInterval(countT);$('count').textContent='À toi';cb.disabled=false;navigator.vibrate&&navigator.vibrate(60)}},1000);
+  });
+  document.querySelectorAll('.bBtn').forEach(b=>b.addEventListener('click',breathe));
+  if($('cMinus')){
+    const upd=()=>{$('cDur').textContent=fmtMin(st.calm);$('cGo').href='visuel.html?d='+st.calm;saveSt()};
+    $('cMinus').addEventListener('click',()=>{st.calm=Math.max(30,st.calm-30);upd()});
+    $('cPlus').addEventListener('click',()=>{st.calm=Math.min(600,st.calm+30);upd()});
+  }
+}
+$('prev').addEventListener('click',()=>{if(idx>0){idx--;renderStep()}});
+$('next').addEventListener('click',()=>{
+  if(idx<FLOWS[flow].steps.length-1){idx++;renderStep();window.scrollTo(0,0)}
+  else{pre.sit=flow;location.hash='apres'}
+});
+
+/* ---------- Respiration ---------- */
+let bT=[];
+function breathe(){
+  const b=$('bubble');$('breath').hidden=false;
+  bT.forEach(clearTimeout);bT=[];
+  const cycles=3,len=10000;
+  for(let c=0;c<cycles;c++){
+    bT.push(setTimeout(()=>{b.className='bubble in';$('bWord').textContent='Inspire…';$('bLeft').textContent=(cycles-c)+(cycles-c>1?' respirations':' respiration')},c*len));
+    bT.push(setTimeout(()=>{b.className='bubble out';$('bWord').textContent='Expire doucement…'},c*len+4000));
+  }
+  bT.push(setTimeout(()=>{$('bWord').textContent='Bien.';$('bLeft').textContent='Tu peux y aller.';},cycles*len));
+}
+$('bStop').addEventListener('click',()=>{bT.forEach(clearTimeout);$('breath').hidden=true;$('bubble').className='bubble'});
+$('breathHome').addEventListener('click',breathe);
+
+/* ---------- Journal ---------- */
+const SIT={refus:'Refus',crise:'Colère',moi:'J\'ai craqué'};
+const TRIG=['Écran','Repas','Coucher','Lever / départ','Habillage','Magasin / dehors','Frère ou sœur','Devoirs / activité','Fatigue','Autre'];
+const RES={oui:'Oui',unpeu:'Un peu',non:'Non'};
+const pre={sit:null};
+let J=[];try{J=JSON.parse(localStorage.getItem('crise-journal')||'[]')}catch(e){}
+const pick={sit:null,trig:null,res:null};
+function chips(el,opts,key){
+  $(el).innerHTML='';
+  Object.entries(opts).forEach(([v,l])=>{
+    const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',pick[key]===v);
+    b.addEventListener('click',()=>{pick[key]=pick[key]===v?null:v;renderJournal(true)});
+    $(el).appendChild(b);
+  });
+}
+function renderJournal(keep){
+  if(!keep){pick.sit=pre.sit||pick.sit;pre.sit=null}
+  $('v-journal').style.setProperty('--c',pick.sit==='crise'?'var(--hot)':pick.sit==='moi'?'var(--me)':'var(--acc)');
+  chips('jSit',SIT,'sit');
+  chips('jTrig',Object.fromEntries(TRIG.map(t=>[t,t])),'trig');
+  chips('jRes',RES,'res');
+  $('jSave').disabled=!(pick.sit&&pick.trig);
+  // barres
+  const since=Date.now()-30*864e5,cnt={};
+  J.filter(e=>e.t>since).forEach(e=>cnt[e.trig]=(cnt[e.trig]||0)+1);
+  const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),max=top.length?top[0][1]:1;
+  $('jBars').innerHTML=top.length?top.map(([k,v])=>`<div class="bar"><span>${k}</span><i style="width:${v/max*100}%"></i><em>${v}</em></div>`).join(''):'<p class="small">Rien de noté pour l\'instant.</p>';
+  // liste
+  $('jList').innerHTML='';
+  J.slice(-15).reverse().forEach(e=>{
+    const d=new Date(e.t),div=document.createElement('div');div.className='entry';
+    div.innerHTML=`<div><b>${SIT[e.sit]||''}</b> · ${e.trig}${e.res?' · a marché : '+RES[e.res].toLowerCase():''}<small>${d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})} ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}${e.note?' — '+e.note.replace(/</g,'&lt;'):''}</small></div>`;
+    const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Supprimer');
+    x.addEventListener('click',()=>{if(confirm('Supprimer cette note ?')){J=J.filter(y=>y.t!==e.t);storeJ();renderJournal(true)}});
+    div.appendChild(x);$('jList').appendChild(div);
+  });
+}
+function storeJ(){try{localStorage.setItem('crise-journal',JSON.stringify(J))}catch(e){}}
+$('jSave').addEventListener('click',()=>{
+  J.push({t:Date.now(),sit:pick.sit,trig:pick.trig,res:pick.res,note:$('jNote').value.trim()});storeJ();
+  pick.sit=pick.trig=pick.res=null;$('jNote').value='';
+  $('saved').textContent='Noté. Bravo d\'avoir pris le temps.';setTimeout(()=>$('saved').textContent='',3000);
+  renderJournal(true);
+});
+$('jCopy').addEventListener('click',async()=>{
+  const txt=J.map(e=>{const d=new Date(e.t);return `${d.toLocaleDateString('fr-FR')} ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})} — ${SIT[e.sit]} — ${e.trig}${e.res?' — a marché : '+RES[e.res]:''}${e.note?' — '+e.note:''}`}).join('\n')||'Journal vide';
+  try{await navigator.clipboard.writeText(txt);$('saved').textContent='Journal copié.'}catch(e){$('saved').textContent='Copie impossible sur ce navigateur.'}
+  setTimeout(()=>$('saved').textContent='',3000);
+});
+
+route();
+}
+</script>
+</body>
+</html>
