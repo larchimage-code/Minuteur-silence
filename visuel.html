@@ -126,9 +126,10 @@ h1{font-size:22px;margin:0 0 14px;font-weight:700}
 {
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
-const COLORS=['#ff6b5b','#ffc94a','#4fd1a5','#7aa7ff','#b48cff'];
+const RAINBOW=['#ff5a5a','#ff9a3c','#ffd23f','#5fd068','#3fb8f0','#5b6cff','#b06cf0'];
+const COLORS=['rainbow','#ff6b5b','#ffc94a','#4fd1a5','#7aa7ff','#b48cff'];
 const PRESETS=[60,120,180,300,600,900,1200,1800];
-const S={dur:300,color:COLORS[0],showNum:false,sound:true,vib:true};
+const S={dur:300,color:'rainbow',showNum:false,sound:true,vib:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mv')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('mv',JSON.stringify(S))}catch(e){}};
 
@@ -140,7 +141,23 @@ function buildDial(svg){
   const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);svg.appendChild(n);return n};
   el('circle',{cx:100,cy:100,r:96,fill:'#16263d'});
   el('circle',{cx:100,cy:100,r:84,fill:'#0e1a2b'});
-  const sec=el('path',{fill:S.color});
+  // le disque : un fond (uni ou arc-en-ciel) découpé par le secteur du temps restant
+  const id='clip'+svg.id,defs=el('defs',{}),cp=document.createElementNS(NS,'clipPath');
+  cp.setAttribute('id',id);defs.appendChild(cp);
+  const sec=document.createElementNS(NS,'path');cp.appendChild(sec);
+  const g=el('g',{'clip-path':`url(#${id})`});
+  if(S.color==='rainbow'){
+    const n=RAINBOW.length;
+    RAINBOW.forEach((c,i)=>{
+      const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI+.004,r=86;
+      const p=document.createElementNS(NS,'path');
+      p.setAttribute('d',`M100 100L${100+r*Math.sin(a0)} ${100-r*Math.cos(a0)}A${r} ${r} 0 0 1 ${100+r*Math.sin(a1)} ${100-r*Math.cos(a1)}Z`);
+      p.setAttribute('fill',c);g.appendChild(p);
+    });
+  }else{
+    const c=document.createElementNS(NS,'circle');
+    c.setAttribute('cx',100);c.setAttribute('cy',100);c.setAttribute('r',86);c.setAttribute('fill',S.color);g.appendChild(c);
+  }
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6,big=i%3===0,r1=big?86:89,r2=94;
     el('line',{x1:100+r1*Math.sin(a),y1:100-r1*Math.cos(a),x2:100+r2*Math.sin(a),y2:100-r2*Math.cos(a),
@@ -171,8 +188,9 @@ PRESETS.forEach(s=>{
 });
 COLORS.forEach(c=>{
   const b=document.createElement('button');
-  b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label','Couleur '+c);
-  b.addEventListener('click',()=>{S.color=c;sync()});
+  b.style.background=c==='rainbow'?`conic-gradient(${RAINBOW.join(',')},${RAINBOW[0]})`:c;
+  b.dataset.c=c;b.setAttribute('aria-label',c==='rainbow'?'Arc-en-ciel':'Couleur '+c);
+  b.addEventListener('click',()=>{S.color=c;pvSec=buildDial($('pv'));sync()});
   $('colors').appendChild(b);
 });
 const step=()=>S.dur<120?15:S.dur<600?30:60;
@@ -184,7 +202,7 @@ function sync(){
   $('durBig').textContent=fmt(S.dur);
   document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===S.dur));
   document.querySelectorAll('#colors button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===S.color));
-  pvSec.setAttribute('fill',S.color);pvSec.setAttribute('d',sectorPath(1));
+  pvSec.setAttribute('d',sectorPath(1));
   $('showNum').checked=S.showNum;$('sound').checked=S.sound;$('vib').checked=S.vib;
   save();
 }
