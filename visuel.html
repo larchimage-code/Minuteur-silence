@@ -26,8 +26,8 @@ h1{font-size:22px;margin:0 0 14px;font-weight:700}
 .adj{display:flex;gap:10px;margin:12px 0 4px}
 .adj button{flex:1;min-height:52px;border-radius:14px;background:var(--card);font-size:22px}
 .lbl{color:var(--mute);font-size:14px;margin:18px 0 8px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.grid button{min-height:50px;border-radius:12px;background:var(--card);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid button{min-height:50px;border-radius:12px;background:var(--card);font-size:15px;white-space:nowrap;padding:0 2px}
 .grid button[aria-pressed=true]{background:var(--acc);color:#0b1526}
 .swatches{display:flex;gap:12px}
 .swatches button{width:46px;height:46px;border-radius:50%;border:3px solid transparent}
@@ -128,7 +128,7 @@ const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const RAINBOW=['#ff5a5a','#ff9a3c','#ffd23f','#5fd068','#3fb8f0','#5b6cff','#b06cf0'];
 const COLORS=['rainbow','#ff6b5b','#ffc94a','#4fd1a5','#7aa7ff','#b48cff'];
-const PRESETS=[60,120,180,300,600,900,1200,1800];
+const PRESETS=[60,120,180,300,600,900,1200,1800,2700,3600];
 const S={dur:300,color:'rainbow',showNum:false,sound:true,vib:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('mv')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('mv',JSON.stringify(S))}catch(e){}};
@@ -147,11 +147,11 @@ function buildDial(svg){
   const sec=document.createElementNS(NS,'path');cp.appendChild(sec);
   const g=el('g',{'clip-path':`url(#${id})`});
   if(S.color==='rainbow'){
-    const n=RAINBOW.length;
+    // bandes concentriques : rouge à l'extérieur, violet vers le centre
+    const n=RAINBOW.length,rOut=86,rIn=20,w=(rOut-rIn)/n;
     RAINBOW.forEach((c,i)=>{
-      const a0=i/n*2*Math.PI,a1=(i+1)/n*2*Math.PI+.004,r=86;
-      const p=document.createElementNS(NS,'path');
-      p.setAttribute('d',`M100 100L${100+r*Math.sin(a0)} ${100-r*Math.cos(a0)}A${r} ${r} 0 0 1 ${100+r*Math.sin(a1)} ${100-r*Math.cos(a1)}Z`);
+      const p=document.createElementNS(NS,'circle');
+      p.setAttribute('cx',100);p.setAttribute('cy',100);p.setAttribute('r',rOut-i*w);
       p.setAttribute('fill',c);g.appendChild(p);
     });
   }else{
@@ -182,13 +182,13 @@ let pvSec=buildDial($('pv')),dvSec;
 /* ---------- Réglages ---------- */
 PRESETS.forEach(s=>{
   const b=document.createElement('button');
-  b.textContent=s<60?s+' s':(s/60)+' min';b.dataset.s=s;
+  b.textContent=s>=3600?'1 h':(s/60)+' min';b.dataset.s=s;
   b.addEventListener('click',()=>{S.dur=s;sync()});
   $('presets').appendChild(b);
 });
 COLORS.forEach(c=>{
   const b=document.createElement('button');
-  b.style.background=c==='rainbow'?`conic-gradient(${RAINBOW.join(',')},${RAINBOW[0]})`:c;
+  b.style.background=c==='rainbow'?`radial-gradient(circle,${RAINBOW.slice().reverse().map((x,i,a)=>`${x} ${i/a.length*100}% ${(i+1)/a.length*100}%`).join(',')})`:c;
   b.dataset.c=c;b.setAttribute('aria-label',c==='rainbow'?'Arc-en-ciel':'Couleur '+c);
   b.addEventListener('click',()=>{S.color=c;pvSec=buildDial($('pv'));sync()});
   $('colors').appendChild(b);
